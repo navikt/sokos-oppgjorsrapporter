@@ -10,8 +10,11 @@ spec:
   port: 8080
   replicas:
     min: 2
-    max: 2
-    cpuThresholdPercentage: 75
+    max: 4
+    scalingStrategy:
+      scaleUpStabilizationWindowSeconds: 30
+      cpu:
+        thresholdPercentage: 75
   startup:
     path: /internal/isAlive
     initialDelay: 5
@@ -36,10 +39,10 @@ spec:
     periodSeconds: 5
   resources:
     limits:
-      memory: 4096Mi
+      memory: 2Gi
     requests:
-      cpu: 100m
-      memory: 512Mi
+      cpu: 200m
+      memory: 1Gi
   ingresses:
     - https://sokos-oppgjorsrapporter.intern.nav.no
     - https://sokos-oppgjorsrapporter.nav.no
