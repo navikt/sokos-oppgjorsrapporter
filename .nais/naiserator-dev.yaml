@@ -11,7 +11,10 @@ spec:
   replicas:
     min: 1
     max: 2
-    cpuThresholdPercentage: 75
+    scalingStrategy:
+      scaleUpStabilizationWindowSeconds: 30
+      cpu:
+        thresholdPercentage: 75
   startup:
     path: /internal/isAlive
     initialDelay: 5
@@ -36,7 +39,7 @@ spec:
     periodSeconds: 5
   resources:
     limits:
-      memory: 4096Mi
+      memory: 2Gi
     requests:
       cpu: 100m
       memory: 512Mi
