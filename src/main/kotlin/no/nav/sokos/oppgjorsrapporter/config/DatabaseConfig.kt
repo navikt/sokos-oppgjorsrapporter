@@ -7,9 +7,6 @@ object DatabaseConfig {
     private lateinit var dataSourcePriv: HikariDataSource
     val dataSource: HikariDataSource by this::dataSourcePriv
 
-    // Skal kun overstyres fra tester; nødvendig for å opprette "appbruker"-rollen som ved deploy lages av Nais
-    var migrationInitSql: String? = null
-
     fun init(config: PropertiesConfig.Configuration) {
         dataSourcePriv = createDataSource(config.postgres.queryJdbcUrl)
     }

@@ -14,7 +14,7 @@ fun migrateDatabase(dataSource: DataSource, applicationState: ApplicationState) 
                 val pgConfig = getConfigurationExtension(PostgreSQLConfigurationExtension::class.java)
                 pgConfig.isTransactionalLock = false
             }
-            .initSql(DatabaseConfig.migrationInitSql)
+            .locations("classpath:db/migration", "classpath:db/callback")
             .dataSource(dataSource)
             .lockRetryCount(-1)
             .validateMigrationNaming(true)

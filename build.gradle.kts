@@ -1,6 +1,6 @@
 group = "no.nav.sokos"
 
-val flywayVersion = "12.6.1"
+val flywayVersion = "13.13.0"
 val hikariVersion = "7.1.0"
 val ibmMqVersion = "9.4.5.1"
 val jacksonVersion ="3.3.0"
