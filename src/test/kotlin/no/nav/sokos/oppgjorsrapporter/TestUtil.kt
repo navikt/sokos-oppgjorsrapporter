@@ -16,7 +16,6 @@ import no.nav.security.mock.oauth2.withMockOAuth2Server
 import no.nav.sokos.oppgjorsrapporter.TestUtil.testApplicationConfig
 import no.nav.sokos.oppgjorsrapporter.config.ApplicationState
 import no.nav.sokos.oppgjorsrapporter.config.CompositeApplicationConfig
-import no.nav.sokos.oppgjorsrapporter.config.DatabaseConfig
 import no.nav.sokos.utils.OrgNr
 import no.nav.sokos.utils.genererGyldig
 import org.testcontainers.postgresql.PostgreSQLContainer
@@ -67,33 +66,14 @@ object TestUtil {
         }
 
     fun testcontainerDbOverrides(container: PostgreSQLContainer): MapApplicationConfig =
-        MapApplicationConfig()
-            .apply {
-                val url = container.jdbcUrl
-                val prefix = if (url.contains('?')) '&' else '?'
-                val adminJdbcUrl = "${url}${prefix}user=${container.username}&password=${container.password}"
-                put("db.admin_jdbc_url", adminJdbcUrl)
-                val queryJdbcUrl = "${url}${prefix}user=appbruker&password=test"
-                put("db.query_jdbc_url", queryJdbcUrl)
-            }
-            .also {
-                // Sørg for at lokal database har en egen 'appbruker'-bruker på samme måte som spesifisert i Nais-specen - slik at
-                // Flyway-migreringene kan gi rettigheter til denne brukeren
-                DatabaseConfig.migrationInitSql =
-                    $$"""
-                    DO
-                    $do$
-                    BEGIN
-                       IF EXISTS (SELECT FROM pg_catalog.pg_roles WHERE  rolname = 'appbruker') THEN
-                          RAISE NOTICE 'Role "appbruker" already exists. Skipping.';
-                       ELSE
-                          CREATE ROLE appbruker LOGIN PASSWORD 'test';
-                       END IF;
-                    END
-                    $do$;
-                    """
-                        .trimIndent()
-            }
+        MapApplicationConfig().apply {
+            val url = container.jdbcUrl
+            val prefix = if (url.contains('?')) '&' else '?'
+            val adminJdbcUrl = "${url}${prefix}user=${container.username}&password=${container.password}"
+            put("db.admin_jdbc_url", adminJdbcUrl)
+            val queryJdbcUrl = "${url}${prefix}user=appbruker&password=test"
+            put("db.query_jdbc_url", queryJdbcUrl)
+        }
 
     fun withConfigOverride(key: String, value: String, block: () -> Unit) {
         val orig = System.getProperty(key)
