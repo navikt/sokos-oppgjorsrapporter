@@ -9,6 +9,11 @@ import io.ktor.server.engine.embeddedServer
 import io.ktor.server.netty.Netty
 import io.ktor.server.netty.NettyApplicationEngine
 import io.restassured.RestAssured
+import io.restassured.config.ObjectMapperConfig
+import io.restassured.config.RestAssuredConfig
+import io.restassured.mapper.ObjectMapper
+import io.restassured.mapper.ObjectMapperDeserializationContext
+import io.restassured.mapper.ObjectMapperSerializationContext
 import io.restassured.specification.RequestSpecification
 import java.time.Clock
 import java.time.Instant
@@ -36,6 +41,8 @@ import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
 import org.threeten.extra.MutableClock
+import tools.jackson.module.kotlin.jsonMapper
+import tools.jackson.module.kotlin.kotlinModule
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 abstract class FullTestServer(protected val testClock: Clock) {
@@ -50,6 +57,7 @@ abstract class FullTestServer(protected val testClock: Clock) {
 
     @BeforeAll
     fun init() {
+        configureRestAssuredWithJackson3()
         _mockOAuth2Server = MockOAuth2Server(OAuth2Config()).apply { start() }
         _server =
             embeddedServer(Netty, 0) {
@@ -71,6 +79,30 @@ abstract class FullTestServer(protected val testClock: Clock) {
         mockOAuth2Server.tokenFromDefaultProvider(claims ?: defaultClaims)
 
     protected open val defaultClaims: Map<String, Any> = emptyMap()
+
+    fun configureRestAssuredWithJackson3() {
+        val jackson3Mapper = jsonMapper {
+            addModule(kotlinModule())
+        }
+
+        RestAssured.config =
+            RestAssuredConfig.config()
+                .objectMapperConfig(
+                    ObjectMapperConfig()
+                        .defaultObjectMapper(
+                            object : ObjectMapper {
+                                override fun serialize(context: ObjectMapperSerializationContext): Any {
+                                    return jackson3Mapper.writeValueAsString(context.objectToSerialize)
+                                }
+
+                                override fun deserialize(context: ObjectMapperDeserializationContext): Any {
+                                    val javaType = jackson3Mapper.constructType(context.type)
+                                    return jackson3Mapper.readValue(context.dataToDeserialize.asString(), javaType)
+                                }
+                            },
+                        ),
+                )
+    }
 }
 
 class RapportApiTest : FullTestServer(MutableClock.of(Instant.parse("2025-11-22T12:00:00Z"), ZoneOffset.UTC)) {
