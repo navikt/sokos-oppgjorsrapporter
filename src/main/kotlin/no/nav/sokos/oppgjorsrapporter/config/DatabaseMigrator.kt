@@ -15,7 +15,7 @@ fun migrateDatabase(dataSource: DataSource, applicationState: ApplicationState) 
                 pgConfig.isTransactionalLock = false
             }
             .locations("classpath:db/migration")
-            .callbackLocations("classpath:db/callback")
+            .callbackLocations("classpath:db/callback") // "db/callback" finnes foreløpig kun i test-classpath
             .dataSource(dataSource)
             .lockRetryCount(-1)
             .validateMigrationNaming(true)
