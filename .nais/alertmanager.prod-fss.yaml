@@ -7,7 +7,6 @@ metadata:
     alertmanagerConfig: utbetaling-oppgjorsrapporter-alertmanager
 spec:
   receivers:
-    - name: utbetaling-oppgjorsrapporter-dummy-alerts-receiver
     - name: utbetaling-oppgjorsrapporter-teknisk-alerts-receiver
       slackConfigs:
         - httpConfig:
@@ -18,7 +17,7 @@ spec:
           channel: "#team-pengeflyt-alerts-prod"
           iconEmoji: ":alert:"
           username: "Alerts (prod)"
-          sendResolved: true
+          sendResolved: false
           title: |-
             [{{ .Status | toUpper }}{{ if eq .Status "firing" }}:{{ .Alerts.Firing | len }}{{ end }}] {{ .CommonLabels.alertname }}
           text: >-
@@ -32,19 +31,13 @@ spec:
             {{- end }}
             {{ end }}
   route:
+    matchers:
+      - name: "utbetaling_oppgjorsrapporter_alert_type"
+        matchType: "="
+        value: "teknisk"
+    receiver: utbetaling-oppgjorsrapporter-teknisk-alerts-receiver
     groupBy:
       - alertname
     groupInterval: 10s
     groupWait: 5s
     repeatInterval: 1h
-    receiver: utbetaling-oppgjorsrapporter-dummy-alerts-receiver
-    matchers:
-      - name: "namespace"
-        matchType: "="
-        value: "okonomi"
-    routes:
-      - receiver: utbetaling-oppgjorsrapporter-teknisk-alerts-receiver
-        matchers:
-          - name: "utbetaling_oppgjorsrapporter_alert_type"
-            matchType: "="
-            value: "teknisk"

@@ -26,6 +26,8 @@ spec:
             namespace: {{team}}
             severity: "warn"
             utbetaling_oppgjorsrapporter_alert_type: teknisk
+            # Selv om denne alerten kjører i `okonomi` skal den ikke gå til default-alertmanager for det namespacet i det aktuelle clusteret
+            alert_type: custom
 
         - alert: Manglende metrikk for backout-kø-lengde - {{app}}
           # Bruker `queue_depth_messages`-metrikk eksponert fra https://github.com/navikt/freg-mq-metrics
@@ -58,3 +60,5 @@ spec:
             namespace: {{team}}
             severity: "warn"
             utbetaling_oppgjorsrapporter_alert_type: teknisk
+            # Selv om denne alerten kjører i `okonomi` skal den ikke gå til default-alertmanager for det namespacet i det aktuelle clusteret
+            alert_type: custom
