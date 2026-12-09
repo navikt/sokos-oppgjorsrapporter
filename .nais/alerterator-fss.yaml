@@ -25,6 +25,7 @@ spec:
           labels:
             namespace: {{team}}
             severity: "warn"
+            utbetaling_oppgjorsrapporter_alert_type: teknisk
 
         - alert: Manglende metrikk for backout-kø-lengde - {{app}}
           # Bruker `queue_depth_messages`-metrikk eksponert fra https://github.com/navikt/freg-mq-metrics
@@ -56,3 +57,4 @@ spec:
           labels:
             namespace: {{team}}
             severity: "warn"
+            utbetaling_oppgjorsrapporter_alert_type: teknisk

@@ -1,0 +1,50 @@
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: AlertmanagerConfig
+metadata:
+  name: utbetaling-oppgjorsrapporter-alertmanager
+  namespace: okonomi
+  labels:
+    alertmanagerConfig: utbetaling-oppgjorsrapporter-alertmanager
+spec:
+  receivers:
+    - name: utbetaling-oppgjorsrapporter-dummy-alerts-receiver
+    - name: utbetaling-oppgjorsrapporter-teknisk-alerts-receiver
+      slackConfigs:
+        - httpConfig:
+            proxyUrl: http://webproxy.nais:8088
+          apiURL:
+            key: apiUrl
+            name: slack-webhook
+          channel: "#team-pengeflyt-alerts-dev"
+          iconEmoji: ":alert:"
+          username: "Alerts (dev)"
+          sendResolved: true
+          title: |-
+            [{{ .Status | toUpper }}{{ if eq .Status "firing" }}:{{ .Alerts.Firing | len }}{{ end }}] {{ .CommonLabels.alertname }}
+          text: >-
+            {{ range .Alerts }}
+            {{ if or .Annotations.summary .Annotations.message }}
+            {{ or .Annotations.summary .Annotations.message }}
+            {{ println " " }}
+            {{- end }}
+            {{- if .Annotations.action }}
+            • *action*: {{ .Annotations.action }} {{ println " " }}
+            {{- end }}
+            {{ end }}
+  route:
+    groupBy:
+      - alertname
+    groupInterval: 10s
+    groupWait: 5s
+    repeatInterval: 1h
+    receiver: utbetaling-oppgjorsrapporter-dummy-alerts-receiver
+    matchers:
+      - name: "namespace"
+        matchType: "="
+        value: "okonomi"
+    routes:
+      - receiver: utbetaling-oppgjorsrapporter-teknisk-alerts-receiver
+        matchers:
+          - name: "utbetaling_oppgjorsrapporter_alert_type"
+            matchType: "="
+            value: "teknisk"
