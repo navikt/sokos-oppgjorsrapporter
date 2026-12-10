@@ -10,44 +10,74 @@ on:
       - .github/workflows/deploy-alerts.yaml
 
 jobs:
+  setup-matrix:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix_gcp: ${{ steps.set-matrix.outputs.matrix_gcp }}
+      matrix_fss: ${{ steps.set-matrix.outputs.matrix_fss }}
+    steps:
+      - id: set-matrix
+        run: |
+          if [[ "${{ github.ref_name }}" == "main" ]]; then
+            echo 'matrix_gcp={ "cluster": [ "dev-gcp", "prod-gcp" ] }' >> $GITHUB_OUTPUT
+            echo 'matrix_fss={ "cluster": [ "dev-fss", "prod-fss" ] }' >> $GITHUB_OUTPUT
+          else
+            echo 'matrix_gcp={ "cluster": [ "dev-gcp" ] }' >> $GITHUB_OUTPUT
+            echo 'matrix_fss={ "cluster": [ "dev-fss" ] }' >> $GITHUB_OUTPUT
+          fi
+
   deploy-alerts:
-    name: Deploy to cluster
+    name: Deploy alerts based on metrics available in the app's own cluster
+    needs: setup-matrix
     runs-on: ubuntu-latest
     permissions:
       id-token: "write"
       contents: "read"
     strategy:
-      matrix:
-        cluster: [ dev-gcp, prod-gcp ]
+      matrix: ${{ fromJson(needs.setup-matrix.outputs.matrix_gcp) }}
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@v7.0.1
 
-      - uses: nais/deploy/actions/deploy@6fe576e10c7a325643bad96566bd6cb180a2f782 # v2
+      - uses: nais/deploy/actions/deploy@v3
         env:
+          TEAM: oppgjorsrapporter
           CLUSTER: ${{ matrix.cluster }}
           RESOURCE: .nais/alerterator.yaml
-          VARS: .nais/alerterator-${{ matrix.cluster }}.json
+          VARS: .nais/alerterator.${{ matrix.cluster }}.json
           PRINT_PAYLOAD: true
 
   deploy-fss-alerts:
     name: Deploy alerts based on fss metrics
+    needs: setup-matrix
     runs-on: ubuntu-latest
     permissions:
       id-token: "write"
       contents: "read"
     strategy:
-      matrix:
-        cluster: [ dev-fss, prod-fss ]
+      matrix: ${{ fromJson(needs.setup-matrix.outputs.matrix_fss) }}
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@v7.0.1
 
-      - uses: nais/deploy/actions/deploy@6fe576e10c7a325643bad96566bd6cb180a2f782 # v2
+      # Som nevnt i alerterator-fss* så "misbruker" vi `okonomi`-namespacet.
+      # Før vi oppretter alertene lager vi en Alertmanager for at alertene likevel skal rutes til slack-kanalene som er knyttet
+      # til `oppgjorsrapporter`-namespacet.
+      - name: Deploy alertmanager to FSS
+        uses: nais/deploy/actions/deploy@v3
         env:
+          TEAM: okonomi
+          CLUSTER: ${{ matrix.cluster }}
+          RESOURCE: .nais/alertmanager.${{ matrix.cluster }}.yaml
+          PRINT_PAYLOAD: true
+
+      - name: Deploy alerts to FSS
+        uses: nais/deploy/actions/deploy@v3
+        env:
+          TEAM: okonomi
           CLUSTER: ${{ matrix.cluster }}
           RESOURCE: .nais/alerterator-fss.yaml
-          VARS: .nais/alerterator-fss-${{ matrix.cluster }}.yaml
+          VARS: .nais/alerterator-fss.${{ matrix.cluster }}.yaml
           PRINT_PAYLOAD: true
