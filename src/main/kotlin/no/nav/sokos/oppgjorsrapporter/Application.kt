@@ -107,7 +107,7 @@ fun main() {
             it.addShutdownHook {
                 logger.info { "Applikasjonen avslutter" }
                 logger.info(TEAM_LOGS_MARKER) { "Applikasjonen avslutter" }
-                it.stop(shutdownGracePeriod = 3, shutdownTimeout = 5, timeUnit = TimeUnit.SECONDS)
+                it.stop(shutdownGracePeriod = 10, shutdownTimeout = 15, timeUnit = TimeUnit.SECONDS)
                 // Lukk LoggerContext (og dermed alle log-appendere) så vi ikke mister bufrede logg-linjer
                 (LoggerFactory.getILoggerFactory() as LoggerContext).stop()
             }
