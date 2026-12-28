@@ -1,33 +1,33 @@
 group = "no.nav.sokos"
 
-val flywayVersion = "13.13.0"
+val flywayVersion = "13.15.0"
 val hikariVersion = "7.1.0"
 val ibmMqVersion = "10.0.1.0"
-val jacksonVersion ="3.3.0"
+val jacksonVersion ="3.3.1"
 val junitVersion = "6.1.3"
-val jsonUnitVersion = "6.3.0"
+val jsonUnitVersion = "6.4.1"
 val konfigVersion = "1.6.10.0"
-val kotestVersion = "6.2.7"
+val kotestVersion = "6.3.0"
 val kotlinLoggingVersion = "3.0.5"
 val kotlinxSerializationVersion = "1.13.0"
 val kotliqueryVersion = "1.9.1"
 val ktorVersion = "3.6.0"
-val logbackVersion = "1.6.8"
+val logbackVersion = "1.6.10"
 val logstashVersion = "9.0"
-val micrometerVersion = "1.18.0-M2"
+val micrometerVersion = "1.18.1"
 val mockOAuth2ServerVersion = "7.0.2"
-val mockkVersion = "1.14.12"
+val mockkVersion = "1.14.13"
 val openapiRequestValidatorVersion = "3.0.0"
 val opentelemetryAnnotationsVersion = "2.34.0"
 val pdpClientVersion = "1.1.0"
-val postgresVersion = "42.7.14"
+val postgresVersion = "42.7.15"
 val testcontainersVersion = "2.0.5"
 val threetenExtraVersion = "1.11.0"
 val tokenSupportVersion = "6.0.0"
 val utilsVersion = "0.10.1"
 
 plugins {
-    val kotlinVersion = "2.4.21"
+    val kotlinVersion = "2.5.0"
 
     application
     kotlin("jvm") version kotlinVersion
@@ -59,7 +59,7 @@ dependencies {
     implementation("io.ktor:ktor-server-di:$ktorVersion")
     implementation("io.ktor:ktor-server-netty-jvm:$ktorVersion")
     // TODO: Ta bort denne overstyringen når vi oppgraderer KTor til 3.5.1+
-    implementation(platform("io.netty:netty-bom:4.2.21.Final"))
+    implementation(platform("io.netty:netty-bom:4.2.22.Final"))
     implementation("io.ktor:ktor-server-swagger:$ktorVersion")
 
     // Ekstra tid/dato-klasser (utover java.time.*)
